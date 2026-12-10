@@ -28,7 +28,15 @@ javac -encoding UTF-8 -cp lib/gson-2.11.0.jar -d out $(find src -name "*.java")
 TELEGRAM_BOT_TOKEN=... java -cp out:lib/gson-2.11.0.jar walkbot.Main
 ```
 
-Если переменная не задана, бот запускается в консоли: команды вводятся так же, как в Telegram.
+Если Telegram напрямую недоступен, можно задать необязательную переменную `PROXY_URL` с адресом HTTP-прокси:
+`http://host:port` или `http://user:password@host:port`. Через прокси идут только запросы к Telegram,
+Open-Meteo вызывается напрямую. SOCKS-прокси не поддерживается.
+
+```
+PROXY_URL=http://user:password@host:port TELEGRAM_BOT_TOKEN=... java -cp out:lib/gson-2.11.0.jar walkbot.Main
+```
+
+Если `TELEGRAM_BOT_TOKEN` не задан, бот запускается в консоли: команды вводятся так же, как в Telegram.
 Это удобно для проверки без токена. На Windows в `-cp` вместо `:` нужен `;`. Нужна Java 17+.
 
 ## Структура
@@ -37,7 +45,7 @@ TELEGRAM_BOT_TOKEN=... java -cp out:lib/gson-2.11.0.jar walkbot.Main
 - `api` - запросы к Open-Meteo и разбор ответов
 - `service` - поиск лучшего окна, получение прогнозов, выбранные города чатов
 - `bot` - команды, их форматирование и диспетчер
-- `telegram` - клиент Bot API (long polling) и цикл обработки сообщений
+- `telegram` - клиент Bot API (long polling), настройки прокси и цикл обработки сообщений
 - `console` - консольный режим
 
 Неизвестные команды, неверная длительность, ненайденный город, ошибки сети и некорректные ответы API
