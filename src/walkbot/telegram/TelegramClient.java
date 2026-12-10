@@ -25,18 +25,22 @@ public class TelegramClient {
     // запрос long polling висит до POLLING_TIMEOUT_SECONDS, поэтому общий таймаут берём с запасом
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(POLLING_TIMEOUT_SECONDS + 10);
     private static final int BUTTONS_PER_ROW = 2;
+    private static final int HTTP_PROXY_AUTH_REQUIRED = 407;
 
     private final String token;
     private final Gson gson = new Gson();
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(CONNECT_TIMEOUT)
-            .build();
+    private final Optional<ProxySettings> proxy;
+    private final HttpClient httpClient;
 
-    public TelegramClient(String token) {
+    public TelegramClient(String token, Optional<ProxySettings> proxy) {
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("Токен бота не задан");
         }
         this.token = token.strip();
+        this.proxy = proxy;
+        HttpClient.Builder builder = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT);
+        proxy.ifPresent(settings -> settings.applyTo(builder));
+        this.httpClient = builder.build();
     }
 
     public String botUsername() {
@@ -84,12 +88,16 @@ public class TelegramClient {
     }
 
     private <T> ApiResponse<T> call(String method, String jsonBody, Type responseType) {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(String.format(API_URL, token, method)))
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(String.format(API_URL, token, method)))
                 .timeout(REQUEST_TIMEOUT)
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
-                .build();
-        ApiResponse<T> response = parse(send(request).body(), responseType);
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8));
+        proxy.ifPresent(settings -> settings.applyTo(request));
+        HttpResponse<String> httpResponse = send(request.build());
+        if (httpResponse.statusCode() == HTTP_PROXY_AUTH_REQUIRED) {
+            throw new TelegramApiException("Прокси не принял логин или пароль, проверьте PROXY_URL");
+        }
+        ApiResponse<T> response = parse(httpResponse.body(), responseType);
         if (!response.ok()) {
             throw new TelegramApiException("Telegram отклонил запрос " + method + ": " + response.description());
         }
