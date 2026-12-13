@@ -20,21 +20,20 @@
 ## Запуск
 
 1. Создать бота у @BotFather и получить токен.
-2. Задать токен в переменной окружения `TELEGRAM_BOT_TOKEN` (в IntelliJ IDEA: Run Configuration → Environment variables).
-3. Запустить `walkbot.Main`, или из терминала:
+2. Скопировать `.env.example` в `.env` в корне проекта и вписать токен в `TELEGRAM_BOT_TOKEN`.
+3. Запустить `walkbot.Main`, или из терминала в корне проекта:
 
 ```
 javac -encoding UTF-8 -cp lib/gson-2.11.0.jar -d out $(find src -name "*.java")
-TELEGRAM_BOT_TOKEN=... java -cp out:lib/gson-2.11.0.jar walkbot.Main
+java -cp out:lib/gson-2.11.0.jar walkbot.Main
 ```
+
+Файл `.env` читается из рабочей папки и не попадает в git. Вместо него можно задать обычные переменные
+окружения, они важнее значений из файла.
 
 Если Telegram напрямую недоступен, можно задать необязательную переменную `PROXY_URL` с адресом HTTP-прокси:
 `http://host:port` или `http://user:password@host:port`. Через прокси идут только запросы к Telegram,
 Open-Meteo вызывается напрямую. SOCKS-прокси не поддерживается.
-
-```
-PROXY_URL=http://user:password@host:port TELEGRAM_BOT_TOKEN=... java -cp out:lib/gson-2.11.0.jar walkbot.Main
-```
 
 Если `TELEGRAM_BOT_TOKEN` не задан, бот запускается в консоли: команды вводятся так же, как в Telegram.
 Это удобно для проверки без токена. На Windows в `-cp` вместо `:` нужен `;`. Нужна Java 17+.
@@ -45,6 +44,7 @@ PROXY_URL=http://user:password@host:port TELEGRAM_BOT_TOKEN=... java -cp out:lib
 - `api` - запросы к Open-Meteo и разбор ответов
 - `service` - поиск лучшего окна, получение прогнозов, выбранные города чатов
 - `bot` - команды, их форматирование и диспетчер
+- `config` - чтение `.env` и переменных окружения
 - `telegram` - клиент Bot API (long polling), настройки прокси и цикл обработки сообщений
 - `console` - консольный режим
 
