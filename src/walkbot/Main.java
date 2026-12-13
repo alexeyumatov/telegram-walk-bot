@@ -12,6 +12,7 @@ import walkbot.bot.StartCommand;
 import walkbot.bot.WalkCommand;
 import walkbot.bot.WeatherFormatter;
 import walkbot.bot.WeekCommand;
+import walkbot.config.Environment;
 import walkbot.console.ConsoleChat;
 import walkbot.service.ChatSettings;
 import walkbot.service.WalkPlanner;
@@ -21,6 +22,7 @@ import walkbot.telegram.TelegramApiException;
 import walkbot.telegram.TelegramBot;
 import walkbot.telegram.TelegramClient;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,30 +30,31 @@ import java.util.Scanner;
 
 public class Main {
 
+    private static final Path ENV_FILE = Path.of(".env");
     private static final String TOKEN_VARIABLE = "TELEGRAM_BOT_TOKEN";
     private static final String PROXY_VARIABLE = "PROXY_URL";
 
     public static void main(String[] args) {
-        String token = System.getenv(TOKEN_VARIABLE);
-        if (token == null || token.isBlank()) {
-            System.out.println("Переменная " + TOKEN_VARIABLE + " не задана, бот запускается в консоли");
-            new ConsoleChat(createDispatcher(), new Scanner(System.in)).run();
-            return;
-        }
         try {
-            // прокси разбираем до создания http-клиентов, см. ProxySettings
-            Optional<ProxySettings> proxy = readProxy();
-            proxy.ifPresent(settings -> System.out.println("Запросы к Telegram идут через прокси " + settings));
-            new TelegramBot(new TelegramClient(token, proxy), createDispatcher()).run();
-        } catch (IllegalArgumentException | TelegramApiException e) {
+            Environment environment = Environment.load(ENV_FILE);
+            environment.get(TOKEN_VARIABLE).ifPresentOrElse(
+                    token -> runInTelegram(token, environment.get(PROXY_VARIABLE)),
+                    Main::runInConsole);
+        } catch (IllegalArgumentException | IllegalStateException | TelegramApiException e) {
             System.err.println("Не удалось запустить бота: " + e.getMessage());
         }
     }
 
-    private static Optional<ProxySettings> readProxy() {
-        return Optional.ofNullable(System.getenv(PROXY_VARIABLE))
-                .filter(url -> !url.isBlank())
-                .map(ProxySettings::parse);
+    private static void runInConsole() {
+        System.out.println("Переменная " + TOKEN_VARIABLE + " не задана, бот запускается в консоли");
+        new ConsoleChat(createDispatcher(), new Scanner(System.in)).run();
+    }
+
+    private static void runInTelegram(String token, Optional<String> proxyUrl) {
+        // прокси разбираем до создания http-клиентов, см. ProxySettings
+        Optional<ProxySettings> proxy = proxyUrl.map(ProxySettings::parse);
+        proxy.ifPresent(settings -> System.out.println("Запросы к Telegram идут через прокси " + settings));
+        new TelegramBot(new TelegramClient(token, proxy), createDispatcher()).run();
     }
 
     private static CommandDispatcher createDispatcher() {
