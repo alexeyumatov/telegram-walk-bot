@@ -29,7 +29,7 @@ public class WalkCommand implements Command {
     @Override
     public String description() {
         return "лучшее время для прогулки в ближайшие сутки, можно указать длительность от "
-                + WalkPlanner.MIN_DURATION_HOURS + " до " + WalkPlanner.MAX_DURATION_HOURS + " часов: /walk 2";
+                + WalkPlanner.MIN_DURATION_HOURS + " до " + WalkPlanner.MAX_DURATION_HOURS + " часов: " + Markup.code("/walk 2");
     }
 
     @Override

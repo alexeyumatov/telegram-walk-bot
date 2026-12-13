@@ -25,6 +25,7 @@ public class TelegramClient {
     // запрос long polling висит до POLLING_TIMEOUT_SECONDS, поэтому общий таймаут берём с запасом
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(POLLING_TIMEOUT_SECONDS + 10);
     private static final int BUTTONS_PER_ROW = 2;
+    private static final String PARSE_MODE = "HTML";
     private static final int HTTP_PROXY_AUTH_REQUIRED = 407;
 
     private final String token;
@@ -61,7 +62,8 @@ public class TelegramClient {
     }
 
     public void sendMessage(long chatId, String text, List<String> buttons) {
-        SendMessageRequest request = new SendMessageRequest(chatId, text, new Keyboard(toRows(buttons), true));
+        SendMessageRequest request = new SendMessageRequest(chatId, text, PARSE_MODE,
+                new Keyboard(toRows(buttons), true));
         Type type = new TypeToken<ApiResponse<Object>>() { }.getType();
         call("sendMessage", gson.toJson(request), type);
     }
@@ -150,6 +152,7 @@ public class TelegramClient {
     }
 
     private record SendMessageRequest(@SerializedName("chat_id") long chatId, String text,
+                                      @SerializedName("parse_mode") String parseMode,
                                       @SerializedName("reply_markup") Keyboard replyMarkup) {
     }
 

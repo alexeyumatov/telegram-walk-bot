@@ -22,7 +22,7 @@ public class HelpCommand implements Command {
 
     @Override
     public String execute(long chatId, String argument) {
-        StringBuilder text = new StringBuilder("Что я умею:\n");
+        StringBuilder text = new StringBuilder(Markup.bold("Что я умею:")).append("\n");
         for (Command command : commands) {
             text.append("\n/").append(command.name()).append(" — ").append(command.description());
         }

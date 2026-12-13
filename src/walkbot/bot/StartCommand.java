@@ -2,9 +2,9 @@ package walkbot.bot;
 
 public class StartCommand implements Command {
 
-    private static final String GREETING = "Привет! Я подскажу, когда лучше выйти на прогулку: "
+    private static final String GREETING = Markup.bold("Привет!") + " Я подскажу, когда лучше выйти на прогулку: "
             + "смотрю почасовой прогноз и выбираю самое комфортное время.\n"
-            + "Начните с выбора города: /city Екатеринбург\n\n";
+            + "Начните с выбора города: " + Markup.code("/city Екатеринбург") + "\n\n";
 
     private final HelpCommand help;
 

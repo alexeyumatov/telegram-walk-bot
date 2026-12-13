@@ -1,6 +1,7 @@
 package walkbot.console;
 
 import walkbot.bot.CommandDispatcher;
+import walkbot.bot.Markup;
 
 import java.util.Scanner;
 
@@ -30,7 +31,7 @@ public class ConsoleChat {
             if (line.strip().equalsIgnoreCase(EXIT_COMMAND)) {
                 return;
             }
-            System.out.println(dispatcher.handle(CONSOLE_CHAT_ID, line));
+            System.out.println(Markup.toPlainText(dispatcher.handle(CONSOLE_CHAT_ID, line)));
         }
     }
 }

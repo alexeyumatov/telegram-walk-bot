@@ -39,7 +39,7 @@ public class CommandDispatcher {
         try {
             return command.execute(chatId, argument);
         } catch (IllegalArgumentException | IllegalStateException | WeatherApiException e) {
-            return e.getMessage();
+            return Markup.escape(e.getMessage());
         }
     }
 

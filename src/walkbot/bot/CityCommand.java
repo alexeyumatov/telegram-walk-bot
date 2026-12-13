@@ -21,18 +21,18 @@ public class CityCommand implements Command {
 
     @Override
     public String description() {
-        return "выбрать город, например: /city Екатеринбург";
+        return "выбрать город, например: " + Markup.code("/city Екатеринбург");
     }
 
     @Override
     public String execute(long chatId, String argument) {
         if (argument.isBlank()) {
             return settings.city(chatId)
-                    .map(city -> "Текущий город: " + city + "\nЧтобы сменить, напишите /city и название")
-                    .orElse("Город пока не выбран. Напишите, например: /city Екатеринбург");
+                    .map(city -> "Текущий город: " + Markup.bold(city.toString()) + "\nЧтобы сменить, напишите /city и название")
+                    .orElse("Город пока не выбран. Напишите, например: " + Markup.code("/city Екатеринбург"));
         }
         City city = weatherService.findCity(argument);
         settings.setCity(chatId, city);
-        return "Город выбран: " + city;
+        return "Город выбран: " + Markup.bold(city.toString());
     }
 }

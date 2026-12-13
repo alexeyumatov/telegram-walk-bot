@@ -19,7 +19,7 @@ public class NowCommand extends CityAwareCommand {
 
     @Override
     public String description() {
-        return "погода прямо сейчас (можно указать другой город: /now Москва)";
+        return "погода прямо сейчас, можно указать другой город: " + Markup.code("/now Москва");
     }
 
     @Override
